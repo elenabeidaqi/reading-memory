@@ -55,6 +55,47 @@ app.get("/quotes", async (req, res) => {
   }
 });
 
+
+app.patch("/quotes/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { text, theme } = req.body;
+    if(!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ message: "Quote not found" });
+    }
+    if(!text || !theme) {
+      return res.status(400).json({ message: "text and theme are required" });
+    }
+    const update = {};
+    if(text) update.text = text;
+    if(theme) update.theme = theme;
+    const quote = await Quote.findByIdAndUpdate(id, update, { new: true });
+    if(!quote) {
+      return res.status(404).json({ message: "Quote not found" });
+    }
+    res.status(200).json({ quote });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+
+app.delete("/quotes/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    if(!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(404).json({ message: "Quote not found" });
+    }
+    const quote = await Quote.findByIdAndDelete(id);
+    if(!quote) {
+      return res.status(404).json({ message: "Quote not found" });
+    }
+    res.status(200).json({ message: "Quote deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 app.get("/books/:id", async (req, res) => {
   try {
     const { id } = req.params;
