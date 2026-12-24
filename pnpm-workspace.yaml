@@ -1,3 +1,5 @@
 packages:
   - "server"
   - "client"
+allowBuilds:
+  '@scarf/scarf': set this to true or false
